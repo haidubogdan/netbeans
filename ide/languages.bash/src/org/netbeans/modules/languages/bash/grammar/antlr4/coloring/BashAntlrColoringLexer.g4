@@ -117,7 +117,7 @@ fragment BuiltinKeywords
     ;
 
 fragment DataKeywords
-    : 'set' | 'shift' | 'unset' | 'getopts' | 'readarray'
+    : 'let' | 'set' | 'shift' | 'unset' | 'getopts' | 'readarray'
     ;
 
 fragment JobControlKeywords
