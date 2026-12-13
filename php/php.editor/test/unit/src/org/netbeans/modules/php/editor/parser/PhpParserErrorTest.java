@@ -428,7 +428,12 @@ public class PhpParserErrorTest extends PHPTestBase {
     public void testConstDefine_02() throws Exception {
         checkErrors("testfiles/parser/constDefine_02.php");
     }
+    
+    public void testConstDefine_03() throws Exception {
+        checkErrors("testfiles/parser/constDefine_03.php");
+    }
 
+    
     // #250579
     public void testConstantArrayAccess_01() throws Exception {
         checkErrors("testfiles/parser/constantArrayAccess_01.php");

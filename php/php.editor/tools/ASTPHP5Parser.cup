@@ -697,6 +697,9 @@ non terminal Block property_hook_body;
 
 non terminal List<FormalParameter> optional_parameter_list;
 
+
+non terminal CastExpression cast_static_scalar_value, cast_static_scalar_value_with_class_instance;
+
 precedence nonassoc T_THROW;
 precedence left T_INCLUDE, T_INCLUDE_ONCE, T_EVAL, T_REQUIRE, T_REQUIRE_ONCE;
 precedence left T_COMMA;
@@ -3531,6 +3534,28 @@ class_variable_declaration:list T_COMMA T_VARIABLE:var
 :}
 ;
 
+cast_static_scalar_value_with_class_instance ::= T_INT_CAST:token static_scalar_value_with_class_instance:expr
+{:
+    RESULT = new CastExpression(tokenleft, exprright, expr , CastExpression.Type.INT);
+:}
+| T_DOUBLE_CAST:token static_scalar_value_with_class_instance:expr
+{:
+    RESULT = new CastExpression(tokenleft, exprright, expr , CastExpression.Type.FLOAT);
+:}
+| T_STRING_CAST:token static_scalar_value_with_class_instance:expr
+{:
+    RESULT = new CastExpression(tokenleft, exprright, expr , CastExpression.Type.STRING);
+:}
+| T_BOOL_CAST:token static_scalar_value_with_class_instance:expr
+{:
+    RESULT = new CastExpression(tokenleft, exprright, expr , CastExpression.Type.BOOL);
+:}
+| T_ARRAY_CAST:token static_scalar_value_with_class_instance:expr
+{:
+    RESULT = new CastExpression(tokenleft, exprright, expr , CastExpression.Type.ARRAY);
+:}
+;
+
 constant_declaration ::=
 constant_declaration:list T_COMMA string_st:constName T_EQUAL static_scalar_value:expr
 {:
@@ -3538,7 +3563,13 @@ constant_declaration:list T_COMMA string_st:constName T_EQUAL static_scalar_valu
     list.add(new ASTNode[] {constId, expr});
     RESULT = list;
 :}
-
+| T_CONST string_st:constName T_EQUAL cast_static_scalar_value_with_class_instance:expr
+{:
+    List list = new LinkedList();
+    Identifier constId = new Identifier(constNameleft, constNameright, constName);
+    list.add(new ASTNode[] {constId, expr});
+    RESULT = list;
+:}
 | T_CONST string_st:constName T_EQUAL static_scalar_value_with_class_instance:expr
 {:
     List list = new LinkedList();
@@ -3548,6 +3579,29 @@ constant_declaration:list T_COMMA string_st:constName T_EQUAL static_scalar_valu
 :}
 ;
 
+cast_static_scalar_value ::= T_INT_CAST:token static_scalar_value:expr
+{:
+    RESULT = new CastExpression(tokenleft, exprright, expr , CastExpression.Type.INT);
+:}
+| T_DOUBLE_CAST:token static_scalar_value:expr
+{:
+    RESULT = new CastExpression(tokenleft, exprright, expr , CastExpression.Type.FLOAT);
+:}
+| T_STRING_CAST:token static_scalar_value:expr
+{:
+    RESULT = new CastExpression(tokenleft, exprright, expr , CastExpression.Type.STRING);
+:}
+| T_BOOL_CAST:token static_scalar_value:expr
+{:
+    RESULT = new CastExpression(tokenleft, exprright, expr , CastExpression.Type.BOOL);
+:}
+| T_ARRAY_CAST:token static_scalar_value:expr
+{:
+    RESULT = new CastExpression(tokenleft, exprright, expr , CastExpression.Type.ARRAY);
+:}
+;
+
+
 class_constant_declaration ::=
 class_constant_declaration:list T_COMMA identifier_without_class:constName T_EQUAL static_scalar_value:expr
 {:
@@ -3555,11 +3609,25 @@ class_constant_declaration:list T_COMMA identifier_without_class:constName T_EQU
     RESULT = list;
 :}
 
+| T_CONST identifier_without_class:constId T_EQUAL cast_static_scalar_value:expr
+{:
+    List<ASTNode[]> list = new LinkedList<>();
+    list.add(new ASTNode[] {constId, expr});
+    RESULT = Pair.of(null, list);
+:}
+
 | T_CONST identifier_without_class:constId T_EQUAL static_scalar_value:expr
 {:
     List<ASTNode[]> list = new LinkedList<>();
     list.add(new ASTNode[] {constId, expr});
     RESULT = Pair.of(null, list);
+:}
+
+| T_CONST type_expr:constType identifier_without_class:constId T_EQUAL cast_static_scalar_value:expr
+{:
+    List<ASTNode[]> list = new LinkedList<>();
+    list.add(new ASTNode[] {constId, expr});
+    RESULT = Pair.of(constType, list);
 :}
 
 | T_CONST type_expr:constType identifier_without_class:constId T_EQUAL static_scalar_value:expr
